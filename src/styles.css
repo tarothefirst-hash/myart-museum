@@ -149,7 +149,7 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 
 /* ---------- Hall ---------- */
 .hall { --bay: clamp(250px, 84vw, 440px); position: fixed; inset: 0; background: var(--wall); color: var(--hall-ink); overflow: hidden }
-.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18dvh; background: var(--floor) }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18dvh; background: var(--floor); z-index: 3; pointer-events: none }
 .floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: rgba(0,0,0,.16) }
 .hall-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; pointer-events: none }
 .hall-bar > * { pointer-events: auto }
@@ -180,6 +180,26 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 .dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--floor-ink); opacity: .45; transition: .2s }
 .dots i.on { width: 20px; opacity: 1 }
 
+/* Wall styles. The pattern sits on the scroller and moves with the art as you walk.
+   The floor is drawn on top of it. */
+.scroller { background-attachment: local }
+.wall-panels .scroller { background-image: repeating-linear-gradient(90deg, transparent 0 157px, rgba(0,0,0,.09) 157px 162px) }
+.wall-stripes .scroller { background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 60px, transparent 60px 120px) }
+.wall-kapis .scroller { background-image: linear-gradient(90deg, rgba(255,255,255,.35) 3px, transparent 3px), linear-gradient(rgba(255,255,255,.35) 3px, transparent 3px); background-size: 64px 64px }
+.wall-sawali .scroller { background-image: conic-gradient(rgba(0,0,0,.07) 25%, rgba(255,255,255,.08) 0 50%, rgba(0,0,0,.07) 0 75%, rgba(255,255,255,.08) 0); background-size: 28px 28px }
+.wall-halfwall .scroller { background-image: linear-gradient(to top, transparent 0 18dvh, rgba(0,0,0,.11) 18dvh 31dvh, rgba(0,0,0,.2) 31dvh calc(31dvh + 6px), transparent 0) }
+
+/* Frame styles, used on the wall (.frame) and in the close-up (.f-frame). Classic is the default look. */
+.frame.fr-thin, .f-frame.fr-thin { padding: 5px }
+.frame.fr-thick, .f-frame.fr-thick { padding: 22px; box-shadow: inset 0 0 0 5px rgba(0,0,0,.16), 0 8px 0 rgba(0,0,0,.12) }
+.frame.fr-double, .f-frame.fr-double { padding: 14px; box-shadow: inset 0 0 0 4px var(--frame), inset 0 0 0 6px rgba(255,255,255,.45), 0 8px 0 rgba(0,0,0,.12) }
+.frame.fr-bamboo, .f-frame.fr-bamboo { padding: 0; border: 12px dashed rgba(0,0,0,.24); border-radius: 6px }
+.frame.fr-round, .f-frame.fr-round { border-radius: 18px }
+.fr-round .mat { border-radius: 8px }
+.frame.fr-none, .f-frame.fr-none { padding: 0; background: transparent; box-shadow: 0 10px 22px rgba(0,0,0,.18) }
+.frame.fr-thick img { max-width: calc(var(--bay) - 100px) }
+.f-frame.fr-thick img, .f-frame.fr-double img { max-width: min(calc(100vw - 108px), 900px) }
+
 /* ---------- Focus view ---------- */
 .focus { position: fixed; inset: 0; z-index: 20; background: rgba(31,24,18,0); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(74px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); transition: background .3s; overflow-y: auto }
 .focus.show { background: rgba(31,24,18,.95) }
@@ -205,6 +225,10 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 .cz-head h2 { margin: 0; font-size: 18px }
 .cz-head .btn:first-child { justify-self: start }
 .cz-head .btn:last-child { justify-self: end }
+.cz-head-r { justify-self: end; display: flex; gap: 6px }
+.cz-head .btn-light { border: 2px solid var(--line) }
+.cz-preview .hl > * { stroke: #e0a93b; stroke-width: 4px; vector-effect: non-scaling-stroke; animation: hl 1s ease-in-out infinite alternate }
+@keyframes hl { from { stroke-opacity: 1 } to { stroke-opacity: .2 } }
 .cz-body { flex: 1; min-height: 0; display: flex; flex-direction: column }
 .cz-preview { flex: 0 0 auto; height: 34dvh; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--card); border-bottom: 2px solid var(--line) }
 .cz-preview svg { height: 100%; width: auto; max-width: 100%; border-radius: 12px; display: block }
@@ -225,17 +249,33 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 .preset:hover { border-color: var(--brown) }
 .preset i { display: flex }
 .preset i span { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--card); margin-right: -6px }
+.cz-label span { font-weight: 600 }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px }
+.chip { min-height: 40px; padding: 0 14px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--ink) }
+.chip.on { background: var(--green); border-color: var(--green); color: #fffaf1 }
 .parts { display: flex; flex-direction: column; gap: 8px }
 .part { background: var(--card); border: 2px solid var(--line); border-radius: 14px; overflow: hidden }
 .part.open { border-color: var(--green) }
 .part-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0 14px 0 12px; border: 0; background: none; text-align: left; font-weight: 800; font-size: 15px }
 .part-row .dot { width: 30px; height: 30px; border-radius: 8px; border: 2px solid rgba(0,0,0,.12); flex: none }
 .part-row small { margin-left: auto; color: var(--muted); font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace }
+.swatch-title { margin: 4px 12px 8px; font-size: 12px; font-weight: 800; color: var(--muted) }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 8px; padding: 2px 12px 14px }
 .swatch-btn { aspect-ratio: 1; border-radius: 10px; border: 2px solid rgba(0,0,0,.12); padding: 0 }
 .swatch-btn.on { outline: 3px solid var(--green); outline-offset: 2px }
 .custom-color { grid-column: span 2; position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--line); border-radius: 10px; font-size: 13px; font-weight: 800; color: var(--muted); cursor: pointer; overflow: hidden }
 .custom-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0 }
+
+/* Frame picker in the add / edit form */
+.frame-pick { margin-bottom: 14px }
+.frame-pick > span { display: block; font-size: 14px; font-weight: 800; margin-bottom: 8px }
+.frame-opts { display: flex; gap: 8px; overflow-x: auto; margin: 0 -22px; padding: 2px 22px 6px; scrollbar-width: none }
+.frame-opts::-webkit-scrollbar { display: none }
+.frame-opt { flex: 0 0 82px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; background: var(--wall); color: var(--hall-ink); border: 2px solid var(--line); border-radius: 12px; font-size: 11px; font-weight: 800; line-height: 1.2; text-align: center }
+.frame-opt.on { border-color: var(--green); box-shadow: 0 0 0 2px var(--green) }
+.frame-opt > .frame, .frame-opt > .frame:active { width: 88px; height: 104px; transform: scale(.5); transform-origin: top left; margin: 0 -44px -52px 0; box-sizing: border-box; transition: none }
+.frame-opt .mat { display: block; width: 100%; height: 100%; padding: 12px }
+.frame-opt .mat::after { content: ""; display: block; height: 100%; background: #cfdcc0 }
 
 /* ---------- Toast ---------- */
 .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; z-index: 50; background: var(--ink); color: #fffaf1; padding: 12px 18px; border-radius: 14px; font-size: 15px; font-weight: 700; transition: .25s; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); text-align: center; word-break: break-word }

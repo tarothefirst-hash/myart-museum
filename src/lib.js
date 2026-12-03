@@ -75,13 +75,42 @@ export const SWATCHES = [
   '#e0a93b', '#b8432f', '#ffffff', '#2b2118',
 ]
 
+/* Wall patterns and frame shapes. Saved with the museum's colors (wallStyle, frameStyle).
+   A single artwork can also pick its own frame (artworks.frame). */
+export const WALL_STYLES = [
+  { key: 'plain', label: 'Plain' },
+  { key: 'panels', label: 'Wood panels' },
+  { key: 'sawali', label: 'Sawali weave' },
+  { key: 'kapis', label: 'Kapis grid' },
+  { key: 'stripes', label: 'Stripes' },
+  { key: 'halfwall', label: 'Half wall' },
+]
+
+export const FRAME_STYLES = [
+  { key: 'classic', label: 'Classic' },
+  { key: 'thin', label: 'Thin' },
+  { key: 'thick', label: 'Thick' },
+  { key: 'double', label: 'Double line' },
+  { key: 'bamboo', label: 'Bamboo' },
+  { key: 'round', label: 'Rounded' },
+  { key: 'none', label: 'No frame' },
+]
+
+const WALL_KEYS = WALL_STYLES.map((s) => s.key)
+const FRAME_KEYS = FRAME_STYLES.map((s) => s.key)
+
+/** The frame an artwork uses: its own choice, or the museum's default. */
+export const frameOf = (art, colors) => (FRAME_KEYS.includes(art?.frame) ? art.frame : colors.frameStyle)
+
 const HEX = /^#[0-9a-fA-F]{6}$/
 
 /** Fills in missing colors from the default style and drops anything that isn't a plain #rrggbb color. */
 export function resolveColors(saved) {
-  const out = { ...PRESETS[DEFAULT_PRESET].colors }
+  const out = { ...PRESETS[DEFAULT_PRESET].colors, wallStyle: 'plain', frameStyle: 'classic' }
   if (saved && typeof saved === 'object') {
     for (const k of ALL_KEYS) if (typeof saved[k] === 'string' && HEX.test(saved[k])) out[k] = saved[k].toLowerCase()
+    if (WALL_KEYS.includes(saved.wallStyle)) out.wallStyle = saved.wallStyle
+    if (FRAME_KEYS.includes(saved.frameStyle)) out.frameStyle = saved.frameStyle
   }
   return out
 }

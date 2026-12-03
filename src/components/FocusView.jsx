@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { reduceMotion } from '../lib'
+import { frameOf, reduceMotion } from '../lib'
 
 const EASE_OUT = 'cubic-bezier(.2,.8,.2,1)'
 
 /** Full-screen view of one piece. The frame grows out of its spot on the wall (FLIP animation). */
 export default function FocusView({
-  museum, artworks, index, isOwner, paused,
+  museum, colors, artworks, index, isOwner, paused,
   getSourceRect, onClose, onStep, onEdit, onDelete, onMove,
 }) {
   const art = artworks[index]
@@ -139,7 +139,7 @@ export default function FocusView({
           }
         }}
       >
-        <div className="f-frame" ref={frameRef}>
+        <div className={`f-frame fr-${frameOf(art, colors)}`} ref={frameRef}>
           <div className="mat">
             <img
               ref={imgRef}
@@ -168,7 +168,7 @@ export default function FocusView({
       {isOwner ? (
         <div className="owner-tools">
           <button className="btn btn-sm btn-light" onClick={() => onMove(-1)} disabled={index === 0}>← Move</button>
-          <button className="btn btn-sm btn-light" onClick={onEdit}>Edit plaque</button>
+          <button className="btn btn-sm btn-light" onClick={onEdit}>Edit plaque &amp; frame</button>
           <button className="btn btn-sm btn-light" onClick={() => onMove(1)} disabled={index === artworks.length - 1}>Move →</button>
           <button
             className={`btn btn-sm btn-danger ${confirmDel ? 'armed' : ''}`}

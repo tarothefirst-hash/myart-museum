@@ -1,11 +1,11 @@
 import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { reduceMotion } from '../lib'
+import { frameOf, reduceMotion } from '../lib'
 
 /**
  * The walkable hallway: a native horizontal scroller with scroll-snap,
  * one "bay" per artwork. Colors come from CSS variables set by the museum page.
  */
-const Hall = forwardRef(function Hall({ museum, artworks, isOwner, onOpen, onAdd, onIndexChange }, ref) {
+const Hall = forwardRef(function Hall({ museum, colors, artworks, isOwner, onOpen, onAdd, onIndexChange }, ref) {
   const scRef = useRef(null)
   const raf = useRef(0)
   const idxRef = useRef(-1)
@@ -77,7 +77,7 @@ const Hall = forwardRef(function Hall({ museum, artworks, isOwner, onOpen, onAdd
         {artworks.map((a, i) => (
           <div className="bay" key={a.id}>
             <div className="bay-inner">
-              <button className="frame" onClick={() => onOpen(i)} aria-label={`Look closer at ${a.title}`}>
+              <button className={`frame fr-${frameOf(a, colors)}`} onClick={() => onOpen(i)} aria-label={`Look closer at ${a.title}`}>
                 <div className="mat">
                   <img
                     src={a.url} alt={a.title}

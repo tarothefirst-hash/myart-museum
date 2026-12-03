@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal'
+import { FRAME_STYLES } from '../lib'
 
 const MAX_RAW_BYTES = 25 * 1024 * 1024
 
 /** Add a new piece (with image) or edit an existing piece's plaque. */
-export default function ArtworkForm({ mode, initial, onSubmit, onClose }) {
+export default function ArtworkForm({ mode, initial, defaultFrame = 'classic', onSubmit, onClose }) {
   const isAdd = mode === 'add'
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState(initial?.url || null)
@@ -12,6 +13,7 @@ export default function ArtworkForm({ mode, initial, onSubmit, onClose }) {
   const [year, setYear] = useState(initial?.year || '')
   const [medium, setMedium] = useState(initial?.medium || '')
   const [note, setNote] = useState(initial?.note || '')
+  const [frame, setFrame] = useState(initial?.frame || null)
   const [over, setOver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -42,6 +44,7 @@ export default function ArtworkForm({ mode, initial, onSubmit, onClose }) {
           year: year.trim() || null,
           medium: medium.trim() || null,
           note: note.trim() || null,
+          frame,
         },
         file,
       )
@@ -52,9 +55,9 @@ export default function ArtworkForm({ mode, initial, onSubmit, onClose }) {
   }
 
   return (
-    <Modal onClose={busy ? () => {} : onClose} label={isAdd ? 'Add art' : 'Edit plaque'}>
+    <Modal onClose={busy ? () => {} : onClose} label={isAdd ? 'Add art' : 'Edit piece'}>
       <form className="sheet" onSubmit={submit} autoComplete="off">
-        <h2>{isAdd ? 'Add art' : 'Edit plaque'}</h2>
+        <h2>{isAdd ? 'Add art' : 'Edit piece'}</h2>
 
         {isAdd ? (
           <label
@@ -81,6 +84,23 @@ export default function ArtworkForm({ mode, initial, onSubmit, onClose }) {
         <label>Note for visitors
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={300} placeholder="What should people know about this piece?" />
         </label>
+
+        <div className="frame-pick">
+          <span>Frame</span>
+          <div className="frame-opts">
+            {[{ key: null, label: 'Museum default' }, ...FRAME_STYLES].map((s) => (
+              <button
+                type="button" key={s.key ?? 'default'}
+                className={`frame-opt ${frame === s.key ? 'on' : ''}`}
+                onClick={() => setFrame(s.key)}
+                aria-pressed={frame === s.key}
+              >
+                <i className={`frame fr-${s.key ?? defaultFrame}`}><i className="mat" /></i>
+                {s.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {err && <p className="form-error" role="alert">{err}</p>}
         <div className="actions">

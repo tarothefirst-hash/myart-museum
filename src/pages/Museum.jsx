@@ -118,7 +118,7 @@ export default function Museum() {
     if (error) throw new Error(friendlyError(error))
     setArtworks((list) => list.map((a) => (a.id === art.id ? withUrl(data) : a)))
     setModal(null)
-    toast('Plaque updated')
+    toast('Saved')
   }
 
   async function deleteArtwork() {
@@ -203,12 +203,13 @@ export default function Museum() {
     : hallIdx < count ? `${hallIdx + 1} of ${count}` : 'Add art'
 
   return (
-    <div className="museum-root" style={hallVars(colors)}>
+    <div className={`museum-root wall-${colors.wallStyle}`} style={hallVars(colors)}>
       {status === 'ready' && (
         <section className="hall" aria-label={museum.name}>
           <Hall
             ref={hallRef}
             museum={museum}
+            colors={colors}
             artworks={artworks}
             isOwner={isOwner}
             onOpen={(i) => setFocusIdx(i)}
@@ -241,6 +242,7 @@ export default function Museum() {
       {focusIdx !== null && artworks[focusIdx] && (
         <FocusView
           museum={museum}
+          colors={colors}
           artworks={artworks}
           index={focusIdx}
           isOwner={isOwner}
@@ -257,7 +259,7 @@ export default function Museum() {
       {modal === 'menu' && (
         <Modal onClose={() => setModal(null)} label="Museum options">
           <div className="sheet menu">
-            <button onClick={() => setModal('customize')}>Customize colors</button>
+            <button onClick={() => setModal('customize')}>Customize look</button>
             <button onClick={() => setModal('add')}>Add art</button>
             <button onClick={() => setModal('settings')}>Name &amp; visibility</button>
             <button onClick={share}>Copy share link</button>
@@ -273,9 +275,9 @@ export default function Museum() {
           onClose={() => setModal(null)}
         />
       )}
-      {modal === 'add' && <ArtworkForm mode="add" onSubmit={addArtwork} onClose={() => setModal(null)} />}
+      {modal === 'add' && <ArtworkForm mode="add" defaultFrame={colors.frameStyle} onSubmit={addArtwork} onClose={() => setModal(null)} />}
       {modal === 'edit' && focusIdx !== null && (
-        <ArtworkForm mode="edit" initial={artworks[focusIdx]} onSubmit={editArtwork} onClose={() => setModal(null)} />
+        <ArtworkForm mode="edit" defaultFrame={colors.frameStyle} initial={artworks[focusIdx]} onSubmit={editArtwork} onClose={() => setModal(null)} />
       )}
       {modal === 'settings' && (
         <MuseumForm mode="settings" initial={museum} onSubmit={saveMuseum} onDelete={deleteMuseum} onClose={() => setModal(null)} />

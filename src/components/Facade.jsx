@@ -4,16 +4,12 @@ const COLUMN_X = [200, 350, 500, 650, 800, 950]
 
 /**
  * The museum building, flat vector style. Every part takes its color from `colors`.
- * `highlight` fades every part except that one (used by the color editor).
+ * `highlight` outlines one part (used by the color editor) and leaves every other part as it is.
  * `door={false}` leaves an empty doorway so the entrance can animate real doors over it.
  */
 export default function Facade({ name = '', colors, door = true, highlight = null }) {
   const c = colors || PRESETS[DEFAULT_PRESET].colors
-  const part = (key) => ({
-    'data-part': key,
-    opacity: highlight && highlight !== key ? 0.22 : 1,
-    style: { transition: 'opacity .2s' },
-  })
+  const part = (key) => ({ 'data-part': key, className: highlight === key ? 'hl' : undefined })
   const fs = Math.min(52, 1350 / Math.max(name.length, 6))
 
   return (

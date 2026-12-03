@@ -36,6 +36,11 @@ create table if not exists public.artworks (
   created_at  timestamptz not null default now()
 );
 
+-- Frame style for one piece (null = use the museum's default frame).
+-- Added after the first release; "if not exists" makes this safe to re-run.
+alter table public.artworks add column if not exists frame text
+  check (frame in ('classic','thin','thick','double','bamboo','round','none'));
+
 create index if not exists museums_owner_idx      on public.museums (owner_id);
 create index if not exists museums_visibility_idx on public.museums (visibility, created_at desc);
 create index if not exists artworks_museum_idx    on public.artworks (museum_id, position);
