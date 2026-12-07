@@ -52,7 +52,7 @@ Supabase pauses free projects after about a week with no activity. `.github/work
 | Page | Route | Notes |
 |---|---|---|
 | Home | `/` | Intro + the 24 newest **public** museums, each shown as its own colored building |
-| Sign in / Create account | `/auth` | Email + password. The display name goes on your plaques |
+| Sign in | `/auth` | Email + password. New sign-ups are turned off, so only existing accounts can sign in |
 | My museums | `/dashboard` | Your museums (signed-in users only) + **New museum** |
 | A museum | `/m/:slug` | Entrance animation → swipeable hall → focus view. The owner also gets an **Add art** spot at the end of the hall, a **⋯** menu (Customize colors, Add art, Name & visibility, Copy share link), and **Move / Edit plaque / Delete** on each piece |
 

@@ -26,6 +26,7 @@ export default function Museum() {
   const navigate = useNavigate()
   const toast = useToast()
   const hallRef = useRef(null)
+  const detailsRef = useRef(null)
 
   const [museum, setMuseum] = useState(null)
   const [artworks, setArtworks] = useState([])
@@ -78,6 +79,7 @@ export default function Museum() {
 
   const finishEntrance = useCallback(() => {
     setEntering(false)
+    window.scrollTo(0, 0)
     hallRef.current?.focus()
   }, [])
 
@@ -230,6 +232,13 @@ export default function Museum() {
             onAdd={() => setModal('add')}
             onIndexChange={setHallIdx}
           />
+          {count > 0 && (
+            <button
+              className={`scroll-hint ${isOwner ? 'right' : ''}`}
+              onClick={() => detailsRef.current?.scrollIntoView({ behavior: 'smooth' })}
+              aria-label="Scroll down to read about each piece"
+            >⌄</button>
+          )}
           {isOwner && (
             <div className="look-bar" role="group" aria-label="Change the look of this hall">
               {[['wall', 'Wall'], ['floor', 'Floor'], ['frame', 'Frames']].map(([k, l]) => (
@@ -258,8 +267,28 @@ export default function Museum() {
         </section>
       )}
 
+      {status === 'ready' && count > 0 && (
+        <section className="details" ref={detailsRef} aria-label="About the art">
+          <h2>{museum.name}</h2>
+          <p className="d-sub">{count} {count === 1 ? 'piece' : 'pieces'}{museum.owner_name ? ` · by ${museum.owner_name}` : ''}</p>
+          <div className="d-list">
+            {artworks.map((a) => (
+              <article className="d-item" key={a.id}>
+                <div className="d-frame"><img src={a.url} alt={a.title} loading="lazy" /></div>
+                <div className="d-text">
+                  <h3>{a.title}</h3>
+                  {(a.year || a.medium) && <p className="d-meta">{[a.medium, a.year].filter(Boolean).join(' · ')}</p>}
+                  {a.note && <p className="d-note">{a.note}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+          <button className="d-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Back to the hall</button>
+        </section>
+      )}
+
       {entering && (
-        <Entrance name={museum?.name || ''} colors={colors} ready={status === 'ready'} onDone={finishEntrance} />
+        <Entrance name={museum?.name || ''} colors={colors} avatar={museum?.avatar_url} ready={status === 'ready'} onDone={finishEntrance} />
       )}
       {!entering && status === 'loading' && <div className="page-loading"><span className="spinner" /></div>}
 

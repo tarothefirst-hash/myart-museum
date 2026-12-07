@@ -30,10 +30,7 @@ export default function Landing() {
     return () => { alive = false }
   }, [])
 
-  function start() {
-    if (user) navigate('/dashboard?new=1')
-    else navigate(`/auth?mode=signup&next=${encodeURIComponent('/dashboard?new=1')}`)
-  }
+  const start = () => navigate(user ? '/dashboard' : '/auth')
 
   return (
     <main className="page">
@@ -43,9 +40,9 @@ export default function Landing() {
         <div className="hero-art"><Facade name="MyArt Museum" /></div>
         <div>
           <h1>Your art deserves a museum.</h1>
-          <p>Make your own museum, put your art on the walls, and share one link. People can walk through it right from their phone.</p>
+          <p>Walk through the museums here, right from your phone. Tap one to go inside.</p>
           <div className="cta-row">
-            <button className="btn btn-primary" onClick={start}>Make your museum</button>
+            <button className="btn btn-primary" onClick={start}>{user ? 'My museums' : 'Sign in'}</button>
             <button className="btn btn-ghost" onClick={() => listRef.current?.scrollIntoView({ behavior: 'smooth' })}>Visit museums</button>
           </div>
         </div>
@@ -60,8 +57,7 @@ export default function Landing() {
           <p className="sub">Couldn't load museums. Refresh to try again.</p>
         ) : museums.length === 0 ? (
           <div className="empty-state">
-            <p>No museums yet. Be the first!</p>
-            <button className="btn btn-primary" onClick={start}>Make your museum</button>
+            <p>No museums to show yet.</p>
           </div>
         ) : (
           <div className="cards">{museums.map((m) => <MuseumCard key={m.id} museum={m} />)}</div>

@@ -145,10 +145,14 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 .door.r { right: 0; transform-origin: right center }
 .entrance.open .door.l { transform: rotateY(-100deg) }
 .entrance.open .door.r { transform: rotateY(100deg) }
-.entrance-label { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); text-align: center; font-weight: 700; font-size: 14px; color: var(--ink); opacity: .55 }
+.enter-btn { position: absolute; left: 50%; bottom: calc(9dvh + env(safe-area-inset-bottom)); transform: translateX(-50%); min-height: 46px; padding: 0 26px; background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; font-weight: 800; font-size: 15px; letter-spacing: .02em; box-shadow: 0 4px 0 rgba(0,0,0,.2); transition: opacity .25s }
+.enter-btn:active { transform: translateX(-50%) translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.2) }
+.enter-btn.gone { opacity: 0; pointer-events: none }
+.ent-avatar { position: absolute; left: 1%; bottom: 0; height: 42%; width: auto; pointer-events: none; user-select: none; transition: opacity .25s }
+.ent-avatar.gone { opacity: 0 }
 
 /* ---------- Hall ---------- */
-.hall { --bay: clamp(250px, 84vw, 440px); position: fixed; inset: 0; background: var(--wall); color: var(--hall-ink); overflow: hidden }
+.hall { --bay: clamp(250px, 84vw, 440px); position: relative; height: 100vh; height: 100dvh; background: var(--wall); color: var(--hall-ink); overflow: hidden }
 .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18dvh; background: var(--floor); z-index: 3; pointer-events: none }
 .floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: rgba(0,0,0,.16) }
 .hall-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; pointer-events: none }
@@ -284,7 +288,27 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }
 
 /* Owner shortcuts to recolor the wall, floor and frames from inside the hall */
-.look-bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 3dvh); z-index: 5; display: flex; justify-content: center; gap: 8px; pointer-events: none }
-.look-bar button { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 14px }
+.look-bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 6px); z-index: 5; display: flex; justify-content: center; gap: 8px; pointer-events: none }
+.look-bar button { pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 14px }
 .look-bar i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(0,0,0,.2) }
 .badge-views { background: var(--card); color: var(--muted); border: 1px solid var(--line) }
+
+/* Details below the hall. The hall is exactly one screen tall, so nothing of this shows until you scroll. */
+.details { background: var(--floor); color: var(--floor-ink); padding: 44px 18px calc(40px + env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh }
+.details h2 { margin: 0; text-align: center; font-size: 26px; font-weight: 800 }
+.d-sub { margin: 4px 0 26px; text-align: center; font-size: 14px; font-weight: 700; opacity: .75 }
+.d-list { display: flex; flex-direction: column; gap: 22px; max-width: 520px; margin: 0 auto }
+.d-item { background: var(--wall); color: var(--hall-ink); border-radius: 16px; padding: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.14) }
+.d-frame { background: var(--frame); padding: 10px; border-radius: 4px }
+.d-frame img { display: block; width: 100%; height: auto; max-height: 70dvh; object-fit: contain; background: var(--mat); border: 8px solid var(--mat); box-sizing: border-box }
+.d-text { padding: 14px 4px 2px }
+.d-text h3 { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25 }
+.d-meta { margin: 4px 0 0; font-size: 13px; font-weight: 700; opacity: .7 }
+.d-note { margin: 10px 0 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere }
+.d-top { display: block; margin: 30px auto 0; min-height: 44px; padding: 0 18px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 14px }
+
+.scroll-hint { position: absolute; z-index: 5; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6px); transform: translateX(-50%); width: 36px; height: 36px; display: grid; place-items: center; padding: 0 0 4px; background: rgba(255,250,241,.85); color: var(--ink); border: 2px solid var(--line); border-radius: 50%; font-size: 22px; font-weight: 800; line-height: 1; animation: hint 1.8s ease-in-out infinite }
+.scroll-hint.right { left: auto; right: 12px; transform: none; animation-name: hint-r }
+@keyframes hint { 50% { transform: translateX(-50%) translateY(4px) } }
+@keyframes hint-r { 50% { transform: translateY(4px) } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint { animation: none } }

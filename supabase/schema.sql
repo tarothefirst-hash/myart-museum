@@ -36,6 +36,10 @@ create table if not exists public.artworks (
   created_at  timestamptz not null default now()
 );
 
+-- Optional avatar drawn beside the building. Only files in /public/avatars are allowed.
+alter table public.museums add column if not exists avatar_url text
+  check (avatar_url is null or avatar_url ~ '^/avatars/[a-z0-9-]+\.png$');
+
 -- Visit counter. record_view() skips the owner and private museums.
 alter table public.museums add column if not exists views integer not null default 0;
 create or replace function public.record_view(p_museum uuid)
