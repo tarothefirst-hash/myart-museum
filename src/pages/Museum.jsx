@@ -11,7 +11,7 @@ import { useAuth } from '../auth'
 import { useToast } from '../components/Toast'
 import { supabase, BUCKET } from '../supabase'
 import {
-  compressImage, copyText, friendlyError, hallVars, museumLink, reduceMotion, resolveColors, VISIBILITY, withUrl,
+  compressImage, copyText, friendlyError, hallVars, museumLink, resolveColors, VISIBILITY, withUrl,
 } from '../lib'
 
 const ShareIcon = () => (
@@ -26,12 +26,11 @@ export default function Museum() {
   const navigate = useNavigate()
   const toast = useToast()
   const hallRef = useRef(null)
-  const detailsRef = useRef(null)
 
   const [museum, setMuseum] = useState(null)
   const [artworks, setArtworks] = useState([])
   const [status, setStatus] = useState('loading') // loading | ready | missing | error
-  const [entering, setEntering] = useState(!reduceMotion())
+  const [entering, setEntering] = useState(true)
   const [hallIdx, setHallIdx] = useState(0)
   const [focusIdx, setFocusIdx] = useState(null)
   const [startPart, setStartPart] = useState(null)
@@ -102,6 +101,7 @@ export default function Museum() {
     if (n < 0 || n >= artworks.length) return
     setFocusIdx(n)
     hallRef.current?.goTo(n, false)
+    if (entering) document.querySelector(`[data-thumb="${n}"]`)?.scrollIntoView({ block: 'center' })
   }
 
   // ---------- Owner actions ----------
@@ -232,13 +232,6 @@ export default function Museum() {
             onAdd={() => setModal('add')}
             onIndexChange={setHallIdx}
           />
-          {count > 0 && (
-            <button
-              className={`scroll-hint ${isOwner ? 'right' : ''}`}
-              onClick={() => detailsRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              aria-label="Scroll down to read about each piece"
-            >⌄</button>
-          )}
           {isOwner && (
             <div className="look-bar" role="group" aria-label="Change the look of this hall">
               {[['wall', 'Wall'], ['floor', 'Floor'], ['frame', 'Frames']].map(([k, l]) => (
@@ -267,28 +260,16 @@ export default function Museum() {
         </section>
       )}
 
-      {status === 'ready' && count > 0 && (
-        <section className="details" ref={detailsRef} aria-label="About the art">
-          <h2>{museum.name}</h2>
-          <p className="d-sub">{count} {count === 1 ? 'piece' : 'pieces'}{museum.owner_name ? ` · by ${museum.owner_name}` : ''}</p>
-          <div className="d-list">
-            {artworks.map((a) => (
-              <article className="d-item" key={a.id}>
-                <div className="d-frame"><img src={a.url} alt={a.title} loading="lazy" /></div>
-                <div className="d-text">
-                  <h3>{a.title}</h3>
-                  {(a.year || a.medium) && <p className="d-meta">{[a.medium, a.year].filter(Boolean).join(' · ')}</p>}
-                  {a.note && <p className="d-note">{a.note}</p>}
-                </div>
-              </article>
-            ))}
-          </div>
-          <button className="d-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Back to the hall</button>
-        </section>
-      )}
-
       {entering && (
-        <Entrance name={museum?.name || ''} colors={colors} avatar={museum?.avatar_url} ready={status === 'ready'} onDone={finishEntrance} />
+        <Entrance
+          name={museum?.name || ''}
+          colors={colors}
+          avatar={museum?.avatar_url}
+          artworks={artworks}
+          ready={status === 'ready'}
+          onOpenArt={(i) => setFocusIdx(i)}
+          onDone={finishEntrance}
+        />
       )}
       {!entering && status === 'loading' && <div className="page-loading"><span className="spinner" /></div>}
 
@@ -300,8 +281,10 @@ export default function Museum() {
           index={focusIdx}
           isOwner={isOwner}
           paused={modal !== null}
-          getSourceRect={(i) => hallRef.current?.getFrameRect(i)}
-          onClose={() => { setFocusIdx(null); hallRef.current?.focus() }}
+          getSourceRect={(i) => (entering
+            ? document.querySelector(`[data-thumb="${i}"] .g-frame`)?.getBoundingClientRect()
+            : hallRef.current?.getFrameRect(i))}
+          onClose={() => { setFocusIdx(null); if (!entering) hallRef.current?.focus() }}
           onStep={stepFocus}
           onEdit={() => setModal('edit')}
           onDelete={deleteArtwork}
