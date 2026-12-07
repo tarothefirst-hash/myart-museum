@@ -282,3 +282,9 @@ code { background: var(--line); padding: 1px 6px; border-radius: 5px; font-size:
 .toast.show { opacity: 1; transform: translate(-50%, 0) }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important } }
+
+/* Owner shortcuts to recolor the wall, floor and frames from inside the hall */
+.look-bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 3dvh); z-index: 5; display: flex; justify-content: center; gap: 8px; pointer-events: none }
+.look-bar button { pointer-events: auto; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 999px; font-weight: 800; font-size: 14px }
+.look-bar i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(0,0,0,.2) }
+.badge-views { background: var(--card); color: var(--muted); border: 1px solid var(--line) }

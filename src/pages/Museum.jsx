@@ -33,6 +33,7 @@ export default function Museum() {
   const [entering, setEntering] = useState(!reduceMotion())
   const [hallIdx, setHallIdx] = useState(0)
   const [focusIdx, setFocusIdx] = useState(null)
+  const [startPart, setStartPart] = useState(null)
   const [modal, setModal] = useState(null) // 'add' | 'edit' | 'settings' | 'menu' | 'customize'
 
   const isOwner = Boolean(user && museum && user.id === museum.owner_id)
@@ -57,6 +58,19 @@ export default function Museum() {
     })()
     return () => { alive = false }
   }, [slug, user?.id])
+
+  // Count one visit per browser per day. The server ignores the owner and private museums.
+  const museumId = museum?.id
+  useEffect(() => {
+    if (!museumId) return
+    try {
+      const key = `mv:${museumId}`
+      const today = new Date().toISOString().slice(0, 10)
+      if (localStorage.getItem(key) === today) return
+      localStorage.setItem(key, today)
+    } catch { /* storage blocked: count it anyway */ }
+    supabase.rpc('record_view', { p_museum: museumId }).then(() => {}, () => {})
+  }, [museumId])
 
   useEffect(() => {
     if (museum) document.title = `${museum.name} · MyArt Museum`
@@ -216,12 +230,22 @@ export default function Museum() {
             onAdd={() => setModal('add')}
             onIndexChange={setHallIdx}
           />
+          {isOwner && (
+            <div className="look-bar" role="group" aria-label="Change the look of this hall">
+              {[['wall', 'Wall'], ['floor', 'Floor'], ['frame', 'Frames']].map(([k, l]) => (
+                <button key={k} onClick={() => { setStartPart(k); setModal('customize') }}>
+                  <i style={{ background: colors[k] }} />{l}
+                </button>
+              ))}
+            </div>
+          )}
           <header className="hall-bar">
             <button className="icon-btn" onClick={() => navigate(isOwner ? '/dashboard' : '/')} aria-label={isOwner ? 'Back to my museums' : 'Back home'}>←</button>
             <div className="hall-title">
               <b>{museum.name}</b>
               <small>
                 {countLabel}
+                {isOwner && ` · ${museum.views || 0} ${museum.views === 1 ? 'view' : 'views'}`}
                 {isOwner && museum.visibility !== 'public' && ` · ${VISIBILITY[museum.visibility].label}`}
               </small>
             </div>
@@ -259,7 +283,7 @@ export default function Museum() {
       {modal === 'menu' && (
         <Modal onClose={() => setModal(null)} label="Museum options">
           <div className="sheet menu">
-            <button onClick={() => setModal('customize')}>Customize look</button>
+            <button onClick={() => { setStartPart(null); setModal('customize') }}>Customize look</button>
             <button onClick={() => setModal('add')}>Add art</button>
             <button onClick={() => setModal('settings')}>Name &amp; visibility</button>
             <button onClick={share}>Copy share link</button>
@@ -271,6 +295,7 @@ export default function Museum() {
         <Customize
           name={museum.name}
           initial={colors}
+          start={startPart}
           onSave={(c) => saveMuseum({ colors: c })}
           onClose={() => setModal(null)}
         />

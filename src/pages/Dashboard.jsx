@@ -21,7 +21,7 @@ export default function Dashboard() {
     let alive = true
     supabase
       .from('museums')
-      .select('id, name, slug, colors, visibility, owner_name')
+      .select('id, name, slug, colors, visibility, owner_name, views')
       .eq('owner_id', user.id)
       .order('created_at', { ascending: false })
       .then(({ data, error }) => {

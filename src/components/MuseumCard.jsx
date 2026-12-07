@@ -11,6 +11,7 @@ export default function MuseumCard({ museum, showVisibility = false }) {
         <b>{museum.name}</b>
         <span>
           {museum.owner_name ? `by ${museum.owner_name}` : `/m/${museum.slug}`}
+          {showVisibility && <i className="badge badge-views">{museum.views || 0} {museum.views === 1 ? 'view' : 'views'}</i>}
           {showVisibility && <i className={`badge badge-${museum.visibility}`}>{VISIBILITY[museum.visibility]?.label}</i>}
         </span>
       </div>

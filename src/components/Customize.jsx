@@ -6,11 +6,11 @@ import { BUILDING_PARTS, GALLERY_PARTS, PRESETS, SWATCHES, WALL_STYLES, FRAME_ST
 const PART_KEYS = [...BUILDING_PARTS, ...GALLERY_PARTS].map((p) => p.key)
 
 /** Full-screen editor: pick a starting style, then recolor any part, and choose wall and frame styles. */
-export default function Customize({ name, initial, onSave, onClose }) {
+export default function Customize({ name, initial, start, onSave, onClose }) {
   const [colors, setColors] = useState(initial)
   const [history, setHistory] = useState([])
-  const [tab, setTab] = useState('building')
-  const [active, setActive] = useState(null)
+  const [tab, setTab] = useState(start ? 'gallery' : 'building')
+  const [active, setActive] = useState(start || null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const lastPush = useRef(0)

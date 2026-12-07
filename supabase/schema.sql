@@ -36,6 +36,16 @@ create table if not exists public.artworks (
   created_at  timestamptz not null default now()
 );
 
+-- Visit counter. record_view() skips the owner and private museums.
+alter table public.museums add column if not exists views integer not null default 0;
+create or replace function public.record_view(p_museum uuid)
+returns void language sql security definer set search_path = public as $$
+  update public.museums set views = views + 1
+   where id = p_museum and visibility <> 'private' and owner_id is distinct from auth.uid();
+$$;
+revoke all on function public.record_view(uuid) from public;
+grant execute on function public.record_view(uuid) to anon, authenticated;
+
 -- Frame style for one piece (null = use the museum's default frame).
 -- Added after the first release; "if not exists" makes this safe to re-run.
 alter table public.artworks add column if not exists frame text
